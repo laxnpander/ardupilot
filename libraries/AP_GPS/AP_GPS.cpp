@@ -1764,30 +1764,6 @@ bool AP_GPS::is_healthy(uint8_t instance) const
         return false;
     }
 
-#ifndef HAL_BUILD_AP_PERIPH
-    /*
-      on AP_Periph handling of timing is done by the flight controller
-      receiving the DroneCAN messages
-     */
-    /*
-      allow two lost frames before declaring the GPS unhealthy, but
-      require the average frame rate to be close to 5Hz.
-
-      We allow for a rate of 3Hz average for a moving baseline rover
-      due to the packet loss that happens with the RTCMv3 data and the
-      fact that the rate of yaw data is not critical
-     */
-    const uint8_t delay_threshold = 2;
-    const float delay_avg_max = is_rtk_rover(instance) ? 333 : 215;
-    const GPS_timing &t = timing[instance];
-    bool delay_ok = (t.delayed_count < delay_threshold) &&
-        t.average_delta_ms < delay_avg_max &&
-        state[instance].lagged_sample_count < 5;
-    if (!delay_ok) {
-        return false;
-    }
-#endif // HAL_BUILD_AP_PERIPH
-
     return drivers[instance] != nullptr &&
            drivers[instance]->is_healthy();
 }
